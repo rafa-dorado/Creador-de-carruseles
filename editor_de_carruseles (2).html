@@ -1,0 +1,1885 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creador de Carruseles Profesional - Dopamina Disney</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts de Alta Gama para Redes Sociales -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Syne:wght@700;800&family=Montserrat:wght@400;700;900&family=Space+Grotesk:wght@400;700&family=Lora:ital,wght@0,500;0,700;1,400&family=Bebas+Neue&family=Inter:wght@400;700;900&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- html2canvas for high quality export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                        syne: ['"Syne"', 'sans-serif'],
+                        montserrat: ['"Montserrat"', 'sans-serif'],
+                        space: ['"Space Grotesk"', 'sans-serif'],
+                        lora: ['"Lora"', 'serif'],
+                        bebas: ['"Bebas Neue"', 'sans-serif'],
+                        inter: ['"Inter"', 'sans-serif'],
+                        oswald: ['"Oswald"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos para el área de edición interactiva */
+        [contenteditable="true"]:hover {
+            outline: 2px dashed rgba(168, 85, 247, 0.4);
+            outline-offset: 4px;
+            cursor: text;
+        }
+        [contenteditable="true"]:focus {
+            outline: 2px solid rgb(168, 85, 247);
+            outline-offset: 4px;
+            background-color: rgba(168, 85, 247, 0.03);
+        }
+        /* Ocultar barra de scroll */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Grid de fondo tipo Figma */
+        .figma-grid {
+            background-size: 24px 24px;
+            background-image: radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px);
+        }
+        
+        /* Patrones de fondo para los slides */
+        .pattern-dots {
+            background-image: radial-gradient(currentColor 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .pattern-grid {
+            background-image: linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px);
+            background-size: 25px 25px;
+        }
+        .pattern-stripes {
+            background-image: linear-gradient(45deg, currentColor 25%, transparent 25%, transparent 50%, currentColor 50%, currentColor 75%, transparent 75%, transparent);
+            background-size: 30px 30px;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col antialiased overflow-x-hidden">
+
+    <!-- Header -->
+    <header class="border-b border-slate-800 bg-slate-900/95 backdrop-blur sticky top-0 z-50 px-6 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="bg-gradient-to-tr from-purple-600 to-indigo-600 p-2 rounded-xl text-white shadow-lg shadow-purple-500/20">
+                <i data-lucide="layout" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="text-base font-bold tracking-tight">Carrusel Studio Modular</h1>
+                    <span class="text-[10px] bg-purple-500/20 text-purple-300 px-2.5 py-0.5 rounded-full border border-purple-500/30 font-semibold uppercase">v3.0</span>
+                </div>
+                <p class="text-xs text-slate-400">Diseño libre: arrastra, reordena elementos y edita libremente en formato 4:5</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-3">
+            <button onclick="downloadAllSlides()" class="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white text-sm font-semibold py-2 px-4 rounded-xl transition duration-200 flex items-center gap-2 shadow-lg shadow-purple-500/20">
+                <i data-lucide="download-cloud" class="w-4.5 h-4.5"></i>
+                Exportar Todo el Carrusel (.PNG)
+            </button>
+        </div>
+    </header>
+
+    <!-- Notificación emergente personalizada -->
+    <div id="custom-toast" class="fixed top-20 right-6 z-50 transform translate-y-10 opacity-0 pointer-events-none transition-all duration-300 ease-out">
+        <div class="bg-slate-900 border border-emerald-500/30 shadow-2xl shadow-black p-4 rounded-xl flex items-center gap-3 max-w-sm">
+            <div class="bg-emerald-500/10 text-emerald-400 p-1.5 rounded-lg">
+                <i data-lucide="check" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <p class="text-xs text-slate-400">Acción Completada</p>
+                <p id="toast-message" class="text-sm font-semibold text-slate-100">Slide descargado con éxito</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+        
+        <!-- Sidebar / Editor Panel (Left) -->
+        <section class="w-full lg:w-[420px] border-r border-slate-800 bg-slate-900/40 flex flex-col overflow-hidden">
+            
+            <!-- Tabs Navigation -->
+            <div class="flex border-b border-slate-800 bg-slate-900/60 text-xs font-semibold">
+                <button onclick="switchTab('estructura')" id="tab-btn-estructura" class="flex-1 py-3 px-1 text-center border-b-2 border-purple-500 text-purple-400 transition-all flex flex-col items-center gap-1">
+                    <i data-lucide="layers" class="w-4 h-4"></i> Estructura
+                </button>
+                <button onclick="switchTab('contenido')" id="tab-btn-contenido" class="flex-1 py-3 px-1 text-center border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition-all flex flex-col items-center gap-1">
+                    <i data-lucide="edit-3" class="w-4 h-4"></i> Contenido
+                </button>
+                <button onclick="switchTab('diseno')" id="tab-btn-diseno" class="flex-1 py-3 px-1 text-center border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition-all flex flex-col items-center gap-1">
+                    <i data-lucide="layout-template" class="w-4 h-4"></i> Diseño (Layout)
+                </button>
+                <button onclick="switchTab('estilo')" id="tab-btn-estilo" class="flex-1 py-3 px-1 text-center border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition-all flex flex-col items-center gap-1">
+                    <i data-lucide="palette" class="w-4 h-4"></i> Estilos
+                </button>
+                <button onclick="switchTab('imagen')" id="tab-btn-imagen" class="flex-1 py-3 px-1 text-center border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition-all flex flex-col items-center gap-1">
+                    <i data-lucide="image" class="w-4 h-4"></i> Gráfico
+                </button>
+            </div>
+
+            <!-- Tab Content (Scrollable) -->
+            <div class="flex-1 overflow-y-auto p-5 space-y-6 no-scrollbar">
+
+                <!-- TAB: ESTRUCTURA -->
+                <div id="tab-content-estructura" class="space-y-5">
+                    <div>
+                        <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Administrar Diapositivas</h3>
+                        <p class="text-[11px] text-slate-500 mb-3">Añade, duplica o reordena la secuencia de tu carrusel.</p>
+                        
+                        <div class="flex gap-2 mb-4">
+                            <button onclick="addNewSlide()" class="flex-1 bg-purple-600/10 hover:bg-purple-600/20 text-purple-300 border border-purple-500/20 rounded-xl py-2 px-3 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Añadir Slide
+                            </button>
+                            <button onclick="duplicateCurrentSlide()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-xl py-2 px-3 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="copy" class="w-4 h-4"></i> Duplicar Actual
+                            </button>
+                        </div>
+
+                        <!-- Selector Vertical Interactivo -->
+                        <div class="space-y-2 max-h-72 overflow-y-auto pr-1" id="slides-list-container">
+                            <!-- Se generará dinámicamente -->
+                        </div>
+                    </div>
+
+                    <hr class="border-slate-800">
+
+                    <div>
+                        <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Acciones Rápidas</h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="downloadCurrentSlide()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold py-2.5 px-3 rounded-lg border border-slate-700 transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="download" class="w-4 h-4 text-purple-400"></i> Descargar Slide Activo
+                            </button>
+                            <button onclick="resetCarousel()" class="bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-bold py-2.5 px-3 rounded-lg border border-red-500/20 transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i> Restablecer Todo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: CONTENIDO -->
+                <div id="tab-content-contenido" class="hidden space-y-4">
+                    <div>
+                        <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Contenido de la Diapositiva Actual</h3>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1.5 font-medium">Categoría (Etiqueta de cabecera)</label>
+                        <input type="text" id="editor-tag" oninput="syncFromEditor('tag', this.value)" class="w-full bg-slate-800 border border-slate-700 rounded-lg py-2 px-3 text-xs focus:outline-none focus:ring-2 focus:ring-purple-500 text-white">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label class="block text-xs text-slate-400 font-medium">Título Principal</label>
+                            <span class="text-[10px] text-purple-400">Soporta HTML &lt;span&gt;</span>
+                        </div>
+                        <textarea id="editor-headline" oninput="syncFromEditor('headline', this.value)" rows="4" class="w-full bg-slate-800 border border-slate-700 rounded-lg py-2 px-3 text-xs focus:outline-none focus:ring-2 focus:ring-purple-500 text-white font-mono resize-none"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1.5 font-medium">Descripción / Cuerpo de texto</label>
+                        <textarea id="editor-subheadline" oninput="syncFromEditor('subheadline', this.value)" rows="5" class="w-full bg-slate-800 border border-slate-700 rounded-lg py-2 px-3 text-xs focus:outline-none focus:ring-2 focus:ring-purple-500 text-white resize-none"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1.5 font-medium">Pie de Diapositiva (Llamado a deslizar)</label>
+                        <input type="text" id="editor-footer" oninput="syncFromEditor('footer', this.value)" class="w-full bg-slate-800 border border-slate-700 rounded-lg py-2 px-3 text-xs focus:outline-none focus:ring-2 focus:ring-purple-500 text-white">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1.5 font-medium">Nombre de Usuario Global</label>
+                        <div class="flex bg-slate-800 rounded-lg border border-slate-700 overflow-hidden">
+                            <span class="text-slate-500 text-xs px-3 py-2 bg-slate-900 border-r border-slate-700">@</span>
+                            <input type="text" id="editor-user-handle" oninput="updateAllUserHandles(this.value)" placeholder="tuusuario" class="flex-1 bg-transparent py-2 px-3 text-xs focus:outline-none text-white">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: DISEÑO / MAQUETACIÓN (NUEVO!) -->
+                <div id="tab-content-diseno" class="hidden space-y-6">
+                    <div>
+                        <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Orden y Distribución de Capas</h3>
+                        <p class="text-[11px] text-slate-500">Mueve los elementos arriba o abajo para estructurar tu slide con total libertad.</p>
+                    </div>
+
+                    <!-- Presets de diseño rápidos -->
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-2 font-medium">Distribución rápida (Presets)</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="applyLayoutPreset('image-top')" class="bg-slate-800 hover:bg-slate-700 text-left px-3 py-2 rounded-lg text-xs font-medium border border-slate-700 flex items-center gap-1.5">
+                                <i data-lucide="layout-align-top" class="w-3.5 h-3.5 text-purple-400"></i> Gráfico Arriba
+                            </button>
+                            <button onclick="applyLayoutPreset('classic')" class="bg-slate-800 hover:bg-slate-700 text-left px-3 py-2 rounded-lg text-xs font-medium border border-slate-700 flex items-center gap-1.5">
+                                <i data-lucide="layout-template" class="w-3.5 h-3.5 text-purple-400"></i> Gráfico Centro
+                            </button>
+                            <button onclick="applyLayoutPreset('image-bottom')" class="bg-slate-800 hover:bg-slate-700 text-left px-3 py-2 rounded-lg text-xs font-medium border border-slate-700 flex items-center gap-1.5">
+                                <i data-lucide="layout-align-bottom" class="w-3.5 h-3.5 text-purple-400"></i> Gráfico Abajo
+                            </button>
+                            <button onclick="applyLayoutPreset('text-only')" class="bg-slate-800 hover:bg-slate-700 text-left px-3 py-2 rounded-lg text-xs font-medium border border-slate-700 flex items-center gap-1.5">
+                                <i data-lucide="align-justify" class="w-3.5 h-3.5 text-purple-400"></i> Solo Texto
+                            </button>
+                        </div>
+                    </div>
+
+                    <hr class="border-slate-800">
+
+                    <!-- Ordenador Interactivo de Capas -->
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-2 font-medium">Reordenar Capas Manualmente</label>
+                        <div class="space-y-2 bg-slate-900/60 p-3 rounded-xl border border-slate-800" id="elements-order-container">
+                            <!-- Se inyectará dinámicamente según el orden actual del slide -->
+                        </div>
+                    </div>
+
+                    <hr class="border-slate-800">
+
+                    <!-- Ajustes de Márgenes y Espacios -->
+                    <div>
+                        <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Márgenes y Aire del Lienzo</h4>
+                        <div class="space-y-4">
+                            <!-- Espaciado entre elementos -->
+                            <div>
+                                <div class="flex justify-between text-xs text-slate-500 mb-1">
+                                    <span>Espacio vertical (Gap)</span>
+                                    <span id="canvas-gap-val">Medio (gap-4)</span>
+                                </div>
+                                <input type="range" id="canvas-gap-slider" min="1" max="4" value="2" oninput="updateCanvasSpacing('gap', this.value)" class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-purple-500">
+                            </div>
+
+                            <!-- Padding interno del Slide -->
+                            <div>
+                                <div class="flex justify-between text-xs text-slate-500 mb-1">
+                                    <span>Márgenes Internos (Padding)</span>
+                                    <span id="canvas-padding-val">Normal (p-12)</span>
+                                </div>
+                                <input type="range" id="canvas-padding-slider" min="1" max="4" value="2" oninput="updateCanvasSpacing('padding', this.value)" class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-purple-500">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: ESTILO -->
+                <div id="tab-content-estilo" class="hidden space-y-6">
+                    <!-- Fuentes -->
+                    <div>
+                        <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Tipografías Premium</h3>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-xs text-slate-500 mb-1">Fuente del Título</label>
+                                <select id="font-family-select" onchange="updateSlideFont('fontFamily', this.value)" class="w-full bg-slate-800 border border-slate-700 rounded-lg py-2 px-3 text-xs focus:outline-none focus:ring-2 focus:ring-purple-500 text-white">
+                                    <option value="font-syne">Syne (Moderna & Brutalista)</option>
+                                    <option value="font-serif">Playfair Display (Clásica & Elegante)</option>
+                                    <option value="font-montserrat">Montserrat (Impactante & Publicitaria)</option>
+                                    <option value="font-bebas">Bebas Neue (Urbana & Bold)</option>
+                                    <option value="font-space">Space Grotesk (Tech & Minimal)</option>
+                                    <option value="font-sans">Plus Jakarta (Limpia & Equilibrada)</option>
+                                    <option value="font-inter">Inter (Sólida & Geométrica)</option>
+                                    <option value="font-lora">Lora (Literaria & Suave)</option>
+                                    <option value="font-oswald">Oswald (Compacta & Alta)</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <div class="flex justify-between text-xs text-slate-500 mb-1">
+                                    <span>Tamaño del Título</span>
+                                    <span id="title-size-val">38px</span>
+                                </div>
+                                <input type="range" id="title-size-slider" min="20" max="64" value="38" oninput="updateTitleSize(this.value)" class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-purple-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs text-slate-500 mb-1">Alineación del Contenido</label>
+                                <div class="grid grid-cols-3 gap-1 bg-slate-800 p-1 rounded-lg">
+                                    <button onclick="updateTextAlignment('left')" class="align-btn py-1.5 rounded text-xs hover:bg-slate-700" id="align-left-btn"><i data-lucide="align-left" class="w-4 h-4 mx-auto"></i></button>
+                                    <button onclick="updateTextAlignment('center')" class="align-btn py-1.5 rounded text-xs bg-purple-600" id="align-center-btn"><i data-lucide="align-center" class="w-4 h-4 mx-auto"></i></button>
+                                    <button onclick="updateTextAlignment('right')" class="align-btn py-1.5 rounded text-xs hover:bg-slate-700" id="align-right-btn"><i data-lucide="align-right" class="w-4 h-4 mx-auto"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="border-slate-800">
+
+                    <!-- Paletas Predefinidas -->
+                    <div>
+                        <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Esquemas de Color Predefinidos</h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="applyPredefinedTheme('dark')" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 p-2 rounded-lg text-xs font-medium text-left">
+                                <span class="w-3 h-3 rounded-full bg-slate-950 border border-slate-700"></span> Dopamina Dark
+                            </button>
+                            <button onclick="applyPredefinedTheme('light')" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 p-2 rounded-lg text-xs font-medium text-left">
+                                <span class="w-3 h-3 rounded-full bg-slate-100 border border-slate-300"></span> Gimnasio Mental
+                            </button>
+                            <button onclick="applyPredefinedTheme('neon')" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 p-2 rounded-lg text-xs font-medium text-left">
+                                <span class="w-3 h-3 rounded-full bg-indigo-950 border border-pink-500"></span> Cyber Magenta
+                            </button>
+                            <button onclick="applyPredefinedTheme('gold')" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 p-2 rounded-lg text-xs font-medium text-left">
+                                <span class="w-3 h-3 rounded-full bg-neutral-900 border border-amber-400"></span> Obsidian Oro
+                            </button>
+                        </div>
+                    </div>
+
+                    <hr class="border-slate-800">
+
+                    <!-- Texturas sutiles para el fondo -->
+                    <div>
+                        <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Textura Sutil de Fondo</h3>
+                        <div class="grid grid-cols-4 gap-1.5 bg-slate-800 p-1 rounded-xl text-[10px] font-medium">
+                            <button id="pattern-none-btn" onclick="updateBgPattern('none')" class="py-2 rounded bg-purple-600">Ninguna</button>
+                            <button id="pattern-dots-btn" onclick="updateBgPattern('dots')" class="py-2 rounded hover:bg-slate-700">Puntos</button>
+                            <button id="pattern-grid-btn" onclick="updateBgPattern('grid')" class="py-2 rounded hover:bg-slate-700">Cuadrícula</button>
+                            <button id="pattern-stripes-btn" onclick="updateBgPattern('stripes')" class="py-2 rounded hover:bg-slate-700">Líneas</button>
+                        </div>
+                    </div>
+
+                    <hr class="border-slate-800">
+
+                    <!-- Personalizador Avanzado de Fondos -->
+                    <div>
+                        <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Lienzo y Colores Personalizados</h3>
+                        
+                        <div class="space-y-4">
+                            <!-- Tipo de Fondo -->
+                            <div>
+                                <label class="block text-xs text-slate-500 mb-1.5">Tipo de Fondo</label>
+                                <div class="grid grid-cols-2 gap-2 bg-slate-800 p-1 rounded-lg">
+                                    <button id="bg-type-solid" onclick="changeBackgroundType('solid')" class="py-1 text-xs rounded font-medium bg-purple-600">Sólido</button>
+                                    <button id="bg-type-gradient" onclick="changeBackgroundType('gradient')" class="py-1 text-xs rounded font-medium hover:bg-slate-700">Degradado</button>
+                                </div>
+                            </div>
+
+                            <!-- Selector Color de Fondo 1 -->
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label id="bg-color-1-label" class="block text-xs text-slate-500 mb-1">Color Principal</label>
+                                    <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 rounded-lg p-1.5">
+                                        <input type="color" id="bg-color-picker" oninput="updateBackgroundColors('bgColor', this.value)" class="w-8 h-8 rounded border-0 cursor-pointer bg-transparent">
+                                        <span id="bg-color-text" class="text-xs font-mono">#000000</span>
+                                    </div>
+                                </div>
+
+                                <!-- Selector Color de Fondo 2 (Solo gradients) -->
+                                <div id="gradient-color-2-container" class="opacity-40 pointer-events-none transition-all duration-200">
+                                    <label class="block text-xs text-slate-500 mb-1">Fin Degradado</label>
+                                    <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 rounded-lg p-1.5">
+                                        <input type="color" id="bg-color-2-picker" oninput="updateBackgroundColors('bgColor2', this.value)" class="w-8 h-8 rounded border-0 cursor-pointer bg-transparent">
+                                        <span id="bg-color-2-text" class="text-xs font-mono">#000000</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Ángulo de degradado -->
+                            <div id="gradient-angle-container" class="opacity-40 pointer-events-none transition-all duration-200">
+                                <div class="flex justify-between text-xs text-slate-500 mb-1">
+                                    <span>Ángulo del Degradado</span>
+                                    <span id="gradient-angle-val">135°</span>
+                                </div>
+                                <input type="range" id="gradient-angle-slider" min="0" max="360" value="135" oninput="updateGradientAngle(this.value)" class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-purple-500">
+                            </div>
+
+                            <!-- Color de Acento -->
+                            <div>
+                                <label class="block text-xs text-slate-500 mb-1">Detalles de Acento (Firma y Líneas)</label>
+                                <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 rounded-lg p-1.5">
+                                    <input type="color" id="accent-color-picker" oninput="updateAccentColor(this.value)" class="w-8 h-8 rounded border-0 cursor-pointer bg-transparent">
+                                    <span id="accent-color-text" class="text-xs font-mono font-medium">#FFFFFF</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: IMAGEN / GRÁFICO -->
+                <div id="tab-content-imagen" class="hidden space-y-5">
+                    <div>
+                        <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Imagen / Icono de la Slide</h3>
+                        <p class="text-[11px] text-slate-500">Sube tu logo, ilustración o foto para integrarla en la maqueta actual.</p>
+                    </div>
+
+                    <!-- Tipo de elemento visual -->
+                    <div>
+                        <label class="block text-xs text-slate-500 mb-1.5">Tipo de Elemento Gráfico</label>
+                        <select id="visual-type-select" onchange="changeVisualType(this.value)" class="w-full bg-slate-800 border border-slate-700 rounded-lg py-2 px-3 text-xs focus:outline-none focus:ring-2 focus:ring-purple-500 text-white">
+                            <option value="vector">Icono Emoji Vectorial</option>
+                            <option value="image">Subir Imagen Propia (PNG/JPG)</option>
+                            <option value="none">Sin elemento visual (Solo Texto)</option>
+                        </select>
+                    </div>
+
+                    <!-- Contenedor para Subida de Imagen -->
+                    <div id="image-upload-wrapper" class="hidden space-y-4">
+                        <div class="border-2 border-dashed border-slate-700 hover:border-purple-500/50 rounded-xl p-4 transition-all text-center relative bg-slate-900/60">
+                            <input type="file" id="slide-image-uploader" accept="image/*" onchange="handleImageUpload(event)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                            <div class="space-y-2 pointer-events-none">
+                                <div class="bg-purple-600/10 text-purple-400 p-3 rounded-full w-12 h-12 flex items-center justify-center mx-auto">
+                                    <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+                                </div>
+                                <div class="text-xs">
+                                    <span class="text-purple-400 font-bold font-semibold">Cargar imagen aquí</span>
+                                </div>
+                                <p class="text-[9px] text-slate-500">Admite archivos con transparencia (PNG/SVG).</p>
+                            </div>
+                        </div>
+
+                        <!-- Propiedades de la Imagen Subida -->
+                        <div class="space-y-3 bg-slate-900/30 p-3 rounded-xl border border-slate-800">
+                            <h4 class="text-xs font-semibold text-slate-400">Propiedades de Imagen</h4>
+                            
+                            <!-- Ajuste de Escala -->
+                            <div>
+                                <div class="flex justify-between text-[11px] text-slate-500 mb-1">
+                                    <span>Escalar de Tamaño</span>
+                                    <span id="img-scale-val">100%</span>
+                                </div>
+                                <input type="range" id="img-scale-slider" min="20" max="250" value="100" oninput="updateImageStyle('scale', this.value)" class="w-full h-1 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-purple-500">
+                            </div>
+
+                            <!-- Forma de la imagen -->
+                            <div>
+                                <label class="block text-[11px] text-slate-500 mb-1">Máscara / Forma del borde</label>
+                                <div class="grid grid-cols-3 gap-1 bg-slate-800 p-1 rounded-lg text-[10px]">
+                                    <button onclick="updateImageStyle('mask', 'rounded-none')" class="mask-btn py-1 rounded bg-purple-600" id="mask-none">Original</button>
+                                    <button onclick="updateImageStyle('mask', 'rounded-2xl')" class="mask-btn py-1 rounded hover:bg-slate-700" id="mask-rounded">Esquinas</button>
+                                    <button onclick="updateImageStyle('mask', 'rounded-full')" class="mask-btn py-1 rounded hover:bg-slate-700" id="mask-circle">Círculo</button>
+                                </div>
+                            </div>
+
+                            <!-- Opacidad -->
+                            <div>
+                                <div class="flex justify-between text-[11px] text-slate-500 mb-1">
+                                    <span>Opacidad</span>
+                                    <span id="img-opacity-val">100%</span>
+                                </div>
+                                <input type="range" id="img-opacity-slider" min="10" max="100" value="100" oninput="updateImageStyle('opacity', this.value)" class="w-full h-1 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-purple-500">
+                            </div>
+
+                            <!-- Eliminar Imagen -->
+                            <button onclick="deleteUploadedImage()" class="w-full bg-red-950/20 hover:bg-red-950/40 text-red-400 border border-red-500/20 py-2 rounded-lg text-xs font-semibold transition">
+                                Quitar Imagen de esta Diapositiva
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Contenedor para iconos vectoriales integrados -->
+                    <div id="vector-icons-wrapper" class="space-y-3">
+                        <label class="block text-xs text-slate-500">Seleccionar Emojis de Apoyo</label>
+                        <div class="grid grid-cols-4 gap-2">
+                            <button onclick="changeVectorIcon('✨')" class="vector-btn p-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-2xl transition">✨</button>
+                            <button onclick="changeVectorIcon('🧠')" class="vector-btn p-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-2xl transition">🧠</button>
+                            <button onclick="changeVectorIcon('🎯')" class="vector-btn p-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-2xl transition">🎯</button>
+                            <button onclick="changeVectorIcon('💡')" class="vector-btn p-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-2xl transition">💡</button>
+                            <button onclick="changeVectorIcon('⏳')" class="vector-btn p-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-2xl transition">⏳</button>
+                            <button onclick="changeVectorIcon('📚')" class="vector-btn p-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-2xl transition">📚</button>
+                            <button onclick="changeVectorIcon('🎮')" class="vector-btn p-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-2xl transition">🎮</button>
+                            <button onclick="changeVectorIcon('❌')" class="vector-btn p-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-2xl transition">❌</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Canvas Area (Center/Right) -->
+        <section class="flex-1 bg-slate-950 figma-grid flex flex-col items-center justify-center p-6 lg:p-8 overflow-y-auto relative">
+            
+            <!-- Barra de Herramientas Flotante de Diapositiva -->
+            <div class="absolute top-4 left-6 right-6 lg:left-auto flex items-center justify-between gap-4 bg-slate-900/90 backdrop-blur border border-slate-800 px-4 py-2.5 rounded-2xl z-40 shadow-xl">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs text-slate-400">Herramientas:</span>
+                    <span class="text-xs bg-purple-500/20 text-purple-300 font-bold py-1 px-2.5 rounded-full border border-purple-500/20">Canvas 4:5</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="moveSlideOrder('left')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition" title="Mover Diapositiva a la Izquierda">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    </button>
+                    <span class="text-xs font-mono font-bold text-slate-300 px-1">Mover Slide</span>
+                    <button onclick="moveSlideOrder('right')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition" title="Mover Diapositiva a la Derecha">
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                    <div class="w-px h-5 bg-slate-800 mx-1"></div>
+                    <button onclick="deleteSlide(activeSlideIndex)" class="p-1.5 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-400 border border-red-500/20 transition" title="Eliminar Diapositiva">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Contenedor del Slide y su escala interactiva -->
+            <div class="relative w-full max-w-md flex flex-col items-center justify-center mt-12">
+                
+                <!-- Regla informativa de tamaño -->
+                <div class="w-full flex justify-between items-center text-[10px] text-slate-500 mb-2 px-1">
+                    <span class="flex items-center gap-1"><i data-lucide="expand" class="w-3.5 h-3.5"></i> Instagram / LinkedIn Portret (4:5)</span>
+                    <span>1080 x 1350 px (Lienzo interactivo)</span>
+                </div>
+
+                <!-- EL SLIDE (Lienzo dinámico con maquetación flexible) -->
+                <div id="slide-canvas" class="w-full aspect-[4/5] bg-slate-900 rounded-3xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9)] overflow-hidden relative border border-slate-800 flex flex-col justify-between p-12 transition-all duration-300 z-10">
+                    
+                    <!-- Capa de texturas/patrones -->
+                    <div id="canvas-pattern-overlay" class="absolute inset-0 pointer-events-none z-0 opacity-10"></div>
+
+                    <!-- Cabecera Superior (Fija) -->
+                    <div class="flex justify-between items-center relative z-20 mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-purple-500 inline-block animate-pulse"></span>
+                            <span id="canvas-tag" contenteditable="true" oninput="syncToEditor('tag', this.innerText)" class="text-xs uppercase tracking-widest text-slate-400/80 font-bold outline-none">
+                                NEUROPEDAGOGÍA
+                            </span>
+                        </div>
+                        <div class="text-[10px] bg-slate-800/80 backdrop-blur-sm border border-slate-700/60 rounded-full px-3 py-1 text-slate-300 font-mono tracking-wider font-semibold">
+                            SLIDE <span id="canvas-slide-num">1</span>/<span id="canvas-slide-total">5</span>
+                        </div>
+                    </div>
+
+                    <!-- AREA DE CONTENIDO CENTRAL MAQUETABLE DINÁMICAMENTE -->
+                    <div id="canvas-content-area" class="flex-1 flex flex-col justify-center my-2 gap-4 relative z-10 overflow-visible">
+                        <!-- El orden de los elementos se genera dinámicamente mediante Javascript -->
+                    </div>
+
+                    <!-- Footer / Llamado a deslizar (Fijo) -->
+                    <div class="flex justify-between items-center pt-4 border-t border-slate-800/40 relative z-20 mt-3">
+                        <div class="flex items-center gap-2">
+                            <div class="w-7 h-7 rounded-full bg-slate-800/80 border border-slate-700/80 flex items-center justify-center text-[10px] font-extrabold text-slate-300 font-mono shadow-md">
+                                @
+                            </div>
+                            <span id="canvas-user-handle" class="text-xs text-slate-400/90 font-semibold tracking-wide">tuusuario</span>
+                        </div>
+                        <span id="canvas-footer" contenteditable="true" oninput="syncToEditor('footer', this.innerText)" class="text-xs text-purple-400 font-bold tracking-wide animate-pulse outline-none">
+                            Desliza ➡️
+                        </span>
+                    </div>
+
+                    <!-- Degradado de superposición sutil -->
+                    <div id="canvas-gradient-overlay" class="absolute inset-0 bg-gradient-to-tr from-black/20 via-transparent to-white/5 pointer-events-none z-0"></div>
+                </div>
+
+                <!-- Consejos de edición -->
+                <div class="mt-4 flex gap-5 text-[10px] text-slate-500 justify-center">
+                    <span class="flex items-center gap-1"><i data-lucide="info" class="w-3.5 h-3.5 text-purple-400"></i> Puedes escribir directamente sobre el texto del slide</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Previsualizador de Grilla Completa (Para ver el flujo completo del carrusel) -->
+    <section class="bg-slate-900 border-t border-slate-800 p-6 z-40">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                    <i data-lucide="grid" class="w-4 h-4 text-purple-400"></i>
+                    Secuencia Completa y Distribución del Carrusel
+                </h3>
+                <span class="text-[11px] text-slate-500">Haz clic en cualquier diapositiva miniatura para editarla</span>
+            </div>
+            
+            <div class="flex gap-4 overflow-x-auto pb-4 no-scrollbar" id="carousel-flow-grid">
+                <!-- Se inyectarán miniaturas dinámicas de los slides en tiempo real -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Contenedor oculto para exportaciones en alta resolución nativa de 1080x1350px sin pixelación -->
+    <div id="export-container" class="absolute -left-[9999px] -top-[9999px] pointer-events-none">
+        <div id="export-canvas-target" style="width: 1080px; height: 1350px;" class="p-20 flex flex-col justify-between relative overflow-hidden">
+            <!-- El contenido se clona exactamente aquí antes de activar html2canvas -->
+        </div>
+    </div>
+
+    <!-- Script Principal -->
+    <script>
+        // Datos del Carrusel de Dopamina Disney con Maquetación modular e independiente por slide
+        let slidesData = [
+            {
+                id: 1,
+                tag: "PORTADA",
+                headline: "Diseñar clases <span class='text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500 font-extrabold'>hiper-divertidas</span> está destruyendo a tus alumnos.",
+                subheadline: "El efecto <b>“Dopamina Disney”</b> y el peligro de la sobre-gamificación en el aula.",
+                footer: "Desliza para entender el problema ➡️",
+                theme: "dark",
+                bgColor: "#090d16",
+                bgColor2: "#111827",
+                bgType: "gradient",
+                bgAngle: 135,
+                bgPattern: "none",
+                accentColor: "#A855F7",
+                fontSize: 40,
+                fontFamily: "font-syne",
+                align: "center",
+                visualType: "vector",
+                vectorIcon: "✨",
+                customImage: null,
+                imgScale: 100,
+                imgOpacity: 100,
+                imgMask: "rounded-none",
+                layoutOrder: ["visual", "headline", "separator", "subheadline"], // Estructura modular
+                gapSize: "gap-4", // gap-2, gap-4, gap-6, gap-8
+                paddingSize: "p-12" // p-8, p-10, p-12, p-16
+            },
+            {
+                id: 2,
+                tag: "EL DIAGNÓSTICO",
+                headline: "¿Clases inspiradoras o <span class='text-pink-500 font-bold'>parques de atracciones</span>?",
+                subheadline: "Al abusar de estímulos constantes (Kahoots, medallas, ruiditos), acostumbramos al cerebro al estímulo inmediato. <br><br>Si todo requiere un premio instantáneo, el cerebro se vuelve incapaz de esforzarse sin recompensa.",
+                footer: "El coste del parpadeo digital ➡️",
+                theme: "dark",
+                bgColor: "#0f172a",
+                bgColor2: "#1e1b4b",
+                bgType: "gradient",
+                bgAngle: 135,
+                bgPattern: "none",
+                accentColor: "#ec4899",
+                fontSize: 34,
+                fontFamily: "font-sans",
+                align: "center",
+                visualType: "vector",
+                vectorIcon: "🎮",
+                customImage: null,
+                imgScale: 100,
+                imgOpacity: 100,
+                imgMask: "rounded-none",
+                layoutOrder: ["visual", "headline", "separator", "subheadline"],
+                gapSize: "gap-4",
+                paddingSize: "p-12"
+            },
+            {
+                id: 3,
+                tag: "EL GRAN CONFLICTO",
+                headline: "El cerebro <span class='text-purple-400 font-bold'>ya no tolera</span> el esfuerzo profundo.",
+                subheadline: "El colapso llega cuando la materia exige abstracción, lectura atenta y resistencia a la frustración. Sin confeti digital inmediato, el alumno se apaga. Su tolerancia al aburrimiento es cero.",
+                footer: "Cómo solucionarlo hoy ➡️",
+                theme: "dark",
+                bgColor: "#020617",
+                bgColor2: "#0f172a",
+                bgType: "solid",
+                bgAngle: 135,
+                bgPattern: "dots",
+                accentColor: "#A855F7",
+                fontSize: 34,
+                fontFamily: "font-syne",
+                align: "center",
+                visualType: "vector",
+                vectorIcon: "🧠",
+                customImage: null,
+                imgScale: 100,
+                imgOpacity: 100,
+                imgMask: "rounded-none",
+                layoutOrder: ["visual", "headline", "separator", "subheadline"],
+                gapSize: "gap-4",
+                paddingSize: "p-12"
+            },
+            {
+                id: 4,
+                tag: "LA SOLUCIÓN",
+                headline: "Aplica la cura del <span class='text-emerald-600 font-bold'>“Gimnasio Mental”</span>.",
+                subheadline: "Equilibra la balanza. Dedica <b>20 minutos semanales</b> a la pura concentración: un texto complejo o un problema abstracto, en silencio absoluto, en papel y sin pantallas. Fortalece el músculo del enfoque.",
+                footer: "Tu turno para liderar ➡️",
+                theme: "light",
+                bgColor: "#f8fafc",
+                bgColor2: "#e2e8f0",
+                bgType: "solid",
+                bgAngle: 135,
+                bgPattern: "none",
+                accentColor: "#10B981",
+                fontSize: 32,
+                fontFamily: "font-serif",
+                align: "center",
+                visualType: "vector",
+                vectorIcon: "⏳",
+                customImage: null,
+                imgScale: 100,
+                imgOpacity: 100,
+                imgMask: "rounded-none",
+                layoutOrder: ["visual", "headline", "separator", "subheadline"],
+                gapSize: "gap-4",
+                paddingSize: "p-12"
+            },
+            {
+                id: 5,
+                tag: "LLAMADO A LA ACCIÓN",
+                headline: "¿Entrenas su paciencia o solo su diversión?",
+                subheadline: "La educación necesita momentos mágicos, pero también la resiliencia de tolerar la calma y la dificultad intelectual. <br><br>¿Has presenciado el efecto Dopamina Disney en tus clases?",
+                footer: "Únete al debate abajo 👇",
+                theme: "dark",
+                bgColor: "#090d16",
+                bgColor2: "#1e1b4b",
+                bgType: "gradient",
+                bgAngle: 180,
+                bgPattern: "none",
+                accentColor: "#A855F7",
+                fontSize: 34,
+                fontFamily: "font-syne",
+                align: "center",
+                visualType: "vector",
+                vectorIcon: "💡",
+                customImage: null,
+                imgScale: 100,
+                imgOpacity: 100,
+                imgMask: "rounded-none",
+                layoutOrder: ["visual", "headline", "separator", "subheadline"],
+                gapSize: "gap-4",
+                paddingSize: "p-12"
+            }
+        ];
+
+        let activeSlideIndex = 0;
+        let currentTab = 'estructura';
+        let userHandle = "tuusuario";
+
+        // Inicializar la Aplicación
+        function initApp() {
+            renderSlideSelectors();
+            renderFlowGrid();
+            loadSlideToCanvas(activeSlideIndex);
+            lucide.createIcons();
+            showToast("Maquetador modular listo.");
+        }
+
+        // Navegación de Pestañas (Tabs)
+        function switchTab(tabId) {
+            currentTab = tabId;
+            const tabs = ['estructura', 'contenido', 'diseno', 'estilo', 'imagen'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-btn-${t}`);
+                const content = document.getElementById(`tab-content-${t}`);
+                if (t === tabId) {
+                    btn.classList.add('border-purple-500', 'text-purple-400');
+                    btn.classList.remove('border-transparent', 'text-slate-400');
+                    content.classList.remove('hidden');
+                } else {
+                    btn.classList.remove('border-purple-500', 'text-purple-400');
+                    btn.classList.add('border-transparent', 'text-slate-400');
+                    content.classList.add('hidden');
+                }
+            });
+        }
+
+        // --- SISTEMA DE DIAPOSITIVAS (ESTRUCTURA) ---
+
+        function renderSlideSelectors() {
+            const container = document.getElementById('slides-list-container');
+            container.innerHTML = '';
+            
+            slidesData.forEach((slide, index) => {
+                const item = document.createElement('div');
+                item.className = `flex items-center justify-between p-2.5 rounded-xl border transition-all ${
+                    index === activeSlideIndex 
+                    ? 'bg-purple-600/10 border-purple-500 text-white shadow-sm' 
+                    : 'bg-slate-800/60 border-slate-700/80 hover:bg-slate-800 text-slate-300'
+                }`;
+                
+                const cleanHeadline = slide.headline.replace(/<\/?[^>]+(>|$)/g, "");
+                const truncatedTitle = cleanHeadline.length > 22 ? cleanHeadline.substring(0, 22) + '...' : cleanHeadline;
+
+                item.innerHTML = `
+                    <div onclick="selectSlide(${index})" class="flex items-center gap-2.5 cursor-pointer flex-1">
+                        <span class="w-6 h-6 rounded-lg bg-slate-900 flex items-center justify-center text-xs font-mono font-bold ${index === activeSlideIndex ? 'text-purple-400 border border-purple-500/30' : 'text-slate-400'}">${index + 1}</span>
+                        <div class="text-left">
+                            <p class="text-[9px] uppercase font-bold text-slate-400 tracking-wider">${slide.tag || "DIAPOSITIVA"}</p>
+                            <p class="text-xs font-semibold ${index === activeSlideIndex ? 'text-white' : 'text-slate-300'}">${truncatedTitle || "Sin título"}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 ml-2">
+                        <button onclick="event.stopPropagation(); changeSlidePosition(${index}, 'up')" class="p-1 rounded hover:bg-slate-700 text-slate-400 hover:text-white" title="Subir">
+                            <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="event.stopPropagation(); changeSlidePosition(${index}, 'down')" class="p-1 rounded hover:bg-slate-700 text-slate-400 hover:text-white" title="Bajar">
+                            <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+            lucide.createIcons();
+        }
+
+        function selectSlide(index) {
+            activeSlideIndex = index;
+            renderSlideSelectors();
+            loadSlideToCanvas(index);
+        }
+
+        function addNewSlide() {
+            const nextId = slidesData.length + 1;
+            const newSlide = {
+                id: nextId,
+                tag: `PASO ${nextId}`,
+                headline: "Añade un titular impactante aquí",
+                subheadline: "Escribe la descripción de apoyo. Recuerda que puedes ordenarlo y estructurarlo a tu gusto.",
+                footer: "Siguiente diapositiva ➡️",
+                theme: "dark",
+                bgColor: "#090d16",
+                bgColor2: "#1e1b4b",
+                bgType: "gradient",
+                bgAngle: 135,
+                bgPattern: "none",
+                accentColor: "#A855F7",
+                fontSize: 34,
+                fontFamily: "font-sans",
+                align: "center",
+                visualType: "vector",
+                vectorIcon: "✨",
+                customImage: null,
+                imgScale: 100,
+                imgOpacity: 100,
+                imgMask: "rounded-none",
+                layoutOrder: ["visual", "headline", "separator", "subheadline"],
+                gapSize: "gap-4",
+                paddingSize: "p-12"
+            };
+            slidesData.push(newSlide);
+            recalculateSlideNumbers();
+            activeSlideIndex = slidesData.length - 1;
+            renderSlideSelectors();
+            renderFlowGrid();
+            loadSlideToCanvas(activeSlideIndex);
+            showToast("Slide añadido");
+        }
+
+        function duplicateCurrentSlide() {
+            const active = slidesData[activeSlideIndex];
+            const duplicated = JSON.parse(JSON.stringify(active));
+            duplicated.id = slidesData.length + 1;
+            
+            slidesData.splice(activeSlideIndex + 1, 0, duplicated);
+            recalculateSlideNumbers();
+            activeSlideIndex = activeSlideIndex + 1;
+            renderSlideSelectors();
+            renderFlowGrid();
+            loadSlideToCanvas(activeSlideIndex);
+            showToast("Slide duplicado");
+        }
+
+        function deleteSlide(index) {
+            if (slidesData.length <= 1) {
+                showToast("Debes tener al menos 1 diapositiva", true);
+                return;
+            }
+            slidesData.splice(index, 1);
+            recalculateSlideNumbers();
+            activeSlideIndex = Math.min(activeSlideIndex, slidesData.length - 1);
+            renderSlideSelectors();
+            renderFlowGrid();
+            loadSlideToCanvas(activeSlideIndex);
+            showToast("Slide eliminado");
+        }
+
+        function changeSlidePosition(index, direction) {
+            if (direction === 'up' && index > 0) {
+                const temp = slidesData[index];
+                slidesData[index] = slidesData[index - 1];
+                slidesData[index - 1] = temp;
+                activeSlideIndex = index - 1;
+            } else if (direction === 'down' && index < slidesData.length - 1) {
+                const temp = slidesData[index];
+                slidesData[index] = slidesData[index + 1];
+                slidesData[index + 1] = temp;
+                activeSlideIndex = index + 1;
+            } else {
+                return;
+            }
+            recalculateSlideNumbers();
+            renderSlideSelectors();
+            renderFlowGrid();
+            loadSlideToCanvas(activeSlideIndex);
+        }
+
+        function moveSlideOrder(dir) {
+            if (dir === 'left') {
+                changeSlidePosition(activeSlideIndex, 'up');
+            } else if (dir === 'right') {
+                changeSlidePosition(activeSlideIndex, 'down');
+            }
+        }
+
+        function recalculateSlideNumbers() {
+            slidesData.forEach((slide, index) => {
+                slide.id = index + 1;
+            });
+        }
+
+        function resetCarousel() {
+            if (confirm("¿Seguro que quieres borrar el carrusel completo? Se perderán todas tus ediciones.")) {
+                slidesData = [
+                    {
+                        id: 1,
+                        tag: "PORTADA",
+                        headline: "Diseñar clases <span class='text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500 font-extrabold'>hiper-divertidas</span> está destruyendo a tus alumnos.",
+                        subheadline: "El efecto <b>“Dopamina Disney”</b> y el peligro de la sobre-gamificación en el aula.",
+                        footer: "Desliza para entender el problema ➡️",
+                        theme: "dark",
+                        bgColor: "#090d16",
+                        bgColor2: "#111827",
+                        bgType: "gradient",
+                        bgAngle: 135,
+                        bgPattern: "none",
+                        accentColor: "#A855F7",
+                        fontSize: 40,
+                        fontFamily: "font-syne",
+                        align: "center",
+                        visualType: "vector",
+                        vectorIcon: "✨",
+                        customImage: null,
+                        imgScale: 100,
+                        imgOpacity: 100,
+                        imgMask: "rounded-none",
+                        layoutOrder: ["visual", "headline", "separator", "subheadline"],
+                        gapSize: "gap-4",
+                        paddingSize: "p-12"
+                    }
+                ];
+                activeSlideIndex = 0;
+                initApp();
+            }
+        }
+
+        // --- SISTEMA DINÁMICO DE MAQUETACIÓN (LAYOUT & ORDER) ---
+
+        // Función estrella: Construye la estructura del slide en el canvas según el orden deseado
+        function buildSlideLayout(slide) {
+            const contentArea = document.getElementById('canvas-content-area');
+            contentArea.innerHTML = '';
+
+            // Aplicar el tamaño de la separación (gap)
+            contentArea.className = `flex-1 flex flex-col justify-center my-2 ${slide.gapSize} relative z-10 overflow-visible`;
+
+            // Construir los elementos según el orden definido en layoutOrder
+            slide.layoutOrder.forEach(elementName => {
+                let node = document.createElement('div');
+                node.className = 'w-full overflow-visible flex flex-col justify-center';
+
+                if (elementName === 'visual') {
+                    node.id = 'slide-visual-container-wrapper';
+                    node.innerHTML = `<div id="slide-visual-container" class="flex justify-center items-center min-h-[96px] overflow-visible"></div>`;
+                } else if (elementName === 'headline') {
+                    node.innerHTML = `
+                        <h3 id="canvas-headline" contenteditable="true" oninput="syncToEditor('headline', this.innerHTML)" class="${slide.fontFamily} font-extrabold tracking-tight leading-tight mb-2 text-white text-${slide.align} break-words outline-none" style="font-size: ${slide.fontSize}px;">
+                            ${slide.headline}
+                        </h3>
+                    `;
+                } else if (elementName === 'separator') {
+                    node.innerHTML = `
+                        <div id="canvas-separator" class="w-20 h-1 mx-auto my-1 rounded-full transition-all duration-300" style="background-color: ${slide.accentColor}"></div>
+                    `;
+                } else if (elementName === 'subheadline') {
+                    node.innerHTML = `
+                        <div id="canvas-subheadline" contenteditable="true" oninput="syncToEditor('subheadline', this.innerHTML)" class="text-slate-300 text-sm leading-relaxed text-${slide.align} max-w-sm mx-auto outline-none">
+                            ${slide.subheadline}
+                        </div>
+                    `;
+                }
+                contentArea.appendChild(node);
+            });
+
+            // Una vez ensamblada la maqueta, inyectar el contenido gráfico correspondiente (vector o imagen subida)
+            renderVisualSection(slide);
+        }
+
+        // Renderiza el gestor interactivo de orden en la pestaña "Diseño"
+        function renderElementsOrderManager(slide) {
+            const container = document.getElementById('elements-order-container');
+            container.innerHTML = '';
+
+            // Diccionario legible de capas
+            const namesMap = {
+                'visual': 'Elemento Gráfico (Imagen o Icono)',
+                'headline': 'Título Principal del Slide',
+                'separator': 'Línea de Acento Separadora',
+                'subheadline': 'Descripción / Cuerpo del texto'
+            };
+
+            slide.layoutOrder.forEach((elementName, index) => {
+                const item = document.createElement('div');
+                item.className = "flex items-center justify-between bg-slate-800 p-2.5 rounded-lg border border-slate-700/50 text-xs";
+                
+                item.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="w-5 h-5 bg-slate-900 rounded flex items-center justify-center font-bold text-purple-400 font-mono">${index + 1}</span>
+                        <span class="font-medium text-slate-200">${namesMap[elementName]}</span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button onclick="changeElementOrder(${index}, -1)" class="p-1 hover:bg-slate-700 text-slate-400 hover:text-white rounded" title="Mover Arriba" ${index === 0 ? 'disabled class="opacity-20 pointer-events-none"' : ''}>
+                            <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="changeElementOrder(${index}, 1)" class="p-1 hover:bg-slate-700 text-slate-400 hover:text-white rounded" title="Mover Abajo" ${index === slide.layoutOrder.length - 1 ? 'disabled class="opacity-20 pointer-events-none"' : ''}>
+                            <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+            lucide.createIcons();
+        }
+
+        // Intercambiar orden de los elementos del layout
+        function changeElementOrder(index, direction) {
+            const slide = slidesData[activeSlideIndex];
+            const targetIndex = index + direction;
+            if (targetIndex < 0 || targetIndex >= slide.layoutOrder.length) return;
+
+            // Intercambiar en el array de orden
+            const temp = slide.layoutOrder[index];
+            slide.layoutOrder[index] = slide.layoutOrder[targetIndex];
+            slide.layoutOrder[targetIndex] = temp;
+
+            // Refrescar vistas
+            buildSlideLayout(slide);
+            renderElementsOrderManager(slide);
+            updateFlowGridThumbnail(activeSlideIndex);
+            showToast("Orden de capas actualizado");
+        }
+
+        // Aplicar plantillas/presets preconfigurados de maquetación
+        function applyLayoutPreset(presetName) {
+            const slide = slidesData[activeSlideIndex];
+            
+            if (presetName === 'image-top') {
+                slide.layoutOrder = ["visual", "headline", "separator", "subheadline"];
+            } else if (presetName === 'classic') {
+                slide.layoutOrder = ["headline", "visual", "separator", "subheadline"];
+            } else if (presetName === 'image-bottom') {
+                slide.layoutOrder = ["headline", "subheadline", "separator", "visual"];
+            } else if (presetName === 'text-only') {
+                slide.layoutOrder = ["headline", "separator", "subheadline"];
+            }
+
+            // Actualizar lienzo y gestor lateral
+            buildSlideLayout(slide);
+            renderElementsOrderManager(slide);
+            updateFlowGridThumbnail(activeSlideIndex);
+            showToast(`Preset maquetación aplicado`);
+        }
+
+        // Actualizar espaciados (Gap y padding del slide)
+        function updateCanvasSpacing(type, value) {
+            const slide = slidesData[activeSlideIndex];
+            const canvas = document.getElementById('slide-canvas');
+
+            if (type === 'gap') {
+                const gapClasses = ["gap-2", "gap-4", "gap-6", "gap-8"];
+                const gapLabels = ["Estrecho (gap-2)", "Medio (gap-4)", "Amplio (gap-6)", "Generoso (gap-8)"];
+                slide.gapSize = gapClasses[value - 1];
+                document.getElementById('canvas-gap-val').innerText = gapLabels[value - 1];
+            } else if (type === 'padding') {
+                const padClasses = ["p-8", "p-10", "p-12", "p-16"];
+                const padLabels = ["Compacto (p-8)", "Estándar (p-10)", "Normal (p-12)", "Aireado (p-16)"];
+                
+                // Limpiar paddings anteriores del canvas
+                canvas.classList.remove('p-8', 'p-10', 'p-12', 'p-16');
+                canvas.classList.add(padClasses[value - 1]);
+                
+                slide.paddingSize = padClasses[value - 1];
+                document.getElementById('canvas-padding-val').innerText = padLabels[value - 1];
+            }
+
+            buildSlideLayout(slide);
+            updateFlowGridThumbnail(activeSlideIndex);
+        }
+
+        // Configurar textura de fondo sutil
+        function updateBgPattern(patternName) {
+            const slide = slidesData[activeSlideIndex];
+            slide.bgPattern = patternName;
+
+            applyBackgroundStyles(slide);
+            updatePatternUIElements(patternName);
+            updateFlowGridThumbnail(activeSlideIndex);
+            showToast(`Textura de fondo actualizada`);
+        }
+
+        function updatePatternUIElements(activePattern) {
+            const patterns = ['none', 'dots', 'grid', 'stripes'];
+            patterns.forEach(p => {
+                const btn = document.getElementById(`pattern-${p}-btn`);
+                if (p === activePattern) {
+                    btn.classList.add('bg-purple-600');
+                    btn.classList.remove('hover:bg-slate-700');
+                } else {
+                    btn.classList.remove('bg-purple-600');
+                    btn.classList.add('hover:bg-slate-700');
+                }
+            });
+        }
+
+        // --- SISTEMA DE RENDERS & CARGA EN LIENZO ---
+
+        function loadSlideToCanvas(index) {
+            const slide = slidesData[index];
+            const canvas = document.getElementById('slide-canvas');
+            
+            // Textos del canvas fijos (Header y Footer)
+            document.getElementById('canvas-slide-num').innerText = slide.id;
+            document.getElementById('canvas-slide-total').innerText = slidesData.length;
+            document.getElementById('canvas-tag').innerHTML = slide.tag;
+            document.getElementById('canvas-user-handle').innerText = userHandle;
+            document.getElementById('canvas-footer').innerText = slide.footer;
+
+            // Inyectar orden dinámico de elementos
+            buildSlideLayout(slide);
+            renderElementsOrderManager(slide);
+
+            // Reconfigurar los paddings del slide canvas
+            canvas.classList.remove('p-8', 'p-10', 'p-12', 'p-16');
+            canvas.classList.add(slide.paddingSize || 'p-12');
+            
+            // Sincronizar sliders de espaciado en la pestaña "Diseño"
+            const gapMap = {"gap-2": 1, "gap-4": 2, "gap-6": 3, "gap-8": 4};
+            const padMap = {"p-8": 1, "p-10": 2, "p-12": 3, "p-16": 4};
+            document.getElementById('canvas-gap-slider').value = gapMap[slide.gapSize || "gap-4"];
+            document.getElementById('canvas-padding-slider').value = padMap[slide.paddingSize || "p-12"];
+            
+            const gapLabels = ["Estrecho (gap-2)", "Medio (gap-4)", "Amplio (gap-6)", "Generoso (gap-8)"];
+            const padLabels = ["Compacto (p-8)", "Estándar (p-10)", "Normal (p-12)", "Aireado (p-16)"];
+            document.getElementById('canvas-gap-val').innerText = gapLabels[gapMap[slide.gapSize || "gap-4"] - 1];
+            document.getElementById('canvas-padding-val').innerText = padLabels[padMap[slide.paddingSize || "p-12"] - 1];
+
+            // Cargar selectores de colores
+            document.getElementById('bg-color-picker').value = slide.bgColor;
+            document.getElementById('bg-color-text').innerText = slide.bgColor;
+            document.getElementById('bg-color-2-picker').value = slide.bgColor2;
+            document.getElementById('bg-color-2-text').innerText = slide.bgColor2;
+            document.getElementById('accent-color-picker').value = slide.accentColor;
+            document.getElementById('accent-color-text').innerText = slide.accentColor;
+
+            // Fondo Tipo (solid vs gradient)
+            const solidBtn = document.getElementById('bg-type-solid');
+            const gradientBtn = document.getElementById('bg-type-gradient');
+            const gradientColor2 = document.getElementById('gradient-color-2-container');
+            const gradientAngle = document.getElementById('gradient-angle-container');
+
+            if (slide.bgType === 'gradient') {
+                solidBtn.classList.remove('bg-purple-600');
+                solidBtn.classList.add('hover:bg-slate-700');
+                gradientBtn.classList.add('bg-purple-600');
+                gradientColor2.classList.remove('opacity-40', 'pointer-events-none');
+                gradientAngle.classList.remove('opacity-40', 'pointer-events-none');
+                document.getElementById('bg-color-1-label').innerText = "Degradado Inicio";
+            } else {
+                solidBtn.classList.add('bg-purple-600');
+                gradientBtn.classList.remove('bg-purple-600');
+                gradientBtn.classList.add('hover:bg-slate-700');
+                gradientColor2.classList.add('opacity-40', 'pointer-events-none');
+                gradientAngle.classList.add('opacity-40', 'pointer-events-none');
+                document.getElementById('bg-color-1-label').innerText = "Fondo Sólido";
+            }
+
+            document.getElementById('gradient-angle-slider').value = slide.bgAngle;
+            document.getElementById('gradient-angle-val').innerText = `${slide.bgAngle}°`;
+
+            applyBackgroundStyles(slide);
+            updatePatternUIElements(slide.bgPattern || "none");
+
+            // Cargar selector de fuentes & alineamientos
+            document.getElementById('font-family-select').value = slide.fontFamily;
+            document.getElementById('title-size-slider').value = slide.fontSize;
+            document.getElementById('title-size-val').innerText = `${slide.fontSize}px`;
+            updateAlignUIElements(slide.align);
+
+            // Cargar tipo visual en controles
+            document.getElementById('visual-type-select').value = slide.visualType;
+            toggleVisualOptionsUI(slide.visualType);
+
+            // Cargar Inputs del panel lateral de contenido
+            document.getElementById('editor-tag').value = slide.tag;
+            document.getElementById('editor-headline').value = slide.headline.replace(/<\/?[^>]+(>|$)/g, "");
+            document.getElementById('editor-subheadline').value = slide.subheadline.replace(/<br\s*\/?>/gi, "\n").replace(/<\/?[^>]+(>|$)/g, "");
+            document.getElementById('editor-footer').value = slide.footer;
+            document.getElementById('editor-user-handle').value = userHandle;
+
+            // Configuración de controles de imagen subida (si existe)
+            document.getElementById('img-scale-slider').value = slide.imgScale;
+            document.getElementById('img-scale-val').innerText = `${slide.imgScale}%`;
+            document.getElementById('img-opacity-slider').value = slide.imgOpacity;
+            document.getElementById('img-opacity-val').innerText = `${slide.imgOpacity}%`;
+            
+            updateMaskUIElements(slide.imgMask);
+        }
+
+        function applyBackgroundStyles(slide) {
+            const canvas = document.getElementById('slide-canvas');
+            const overlay = document.getElementById('canvas-pattern-overlay');
+
+            // Configurar Background
+            if (slide.bgType === 'gradient') {
+                canvas.style.backgroundImage = `linear-gradient(${slide.bgAngle}deg, ${slide.bgColor}, ${slide.bgColor2})`;
+                canvas.style.backgroundColor = 'transparent';
+            } else {
+                canvas.style.backgroundColor = slide.bgColor;
+                canvas.style.backgroundImage = 'none';
+            }
+
+            // Aplicar patrones de fondo
+            overlay.className = "absolute inset-0 pointer-events-none z-0 opacity-[0.04]";
+            overlay.style.color = slide.theme === 'light' ? '#000000' : '#ffffff';
+            if (slide.bgPattern === 'dots') {
+                overlay.classList.add('pattern-dots');
+            } else if (slide.bgPattern === 'grid') {
+                overlay.classList.add('pattern-grid');
+            } else if (slide.bgPattern === 'stripes') {
+                overlay.classList.add('pattern-stripes');
+            } else {
+                overlay.className = "absolute inset-0 pointer-events-none z-0 opacity-0";
+            }
+
+            // Configurar colores de acento generales
+            document.getElementById('canvas-footer').style.color = slide.accentColor;
+
+            // Temas claro u oscuro
+            const headline = document.getElementById('canvas-headline');
+            const subheadline = document.getElementById('canvas-subheadline');
+            if (slide.theme === 'light') {
+                canvas.className = canvas.className.replace('text-slate-100', 'text-slate-900').replace('border-slate-800', 'border-slate-200');
+                if (headline) headline.className = headline.className.replace('text-white', 'text-slate-900');
+                if (subheadline) subheadline.className = subheadline.className.replace('text-slate-300', 'text-slate-700');
+            } else {
+                canvas.className = canvas.className.replace('text-slate-900', 'text-slate-100').replace('border-slate-200', 'border-slate-800');
+                if (headline) headline.className = headline.className.replace('text-slate-900', 'text-white');
+                if (subheadline) subheadline.className = subheadline.className.replace('text-slate-700', 'text-slate-300');
+            }
+        }
+
+        function renderVisualSection(slide) {
+            const container = document.getElementById('slide-visual-container');
+            if (!container) return; // Puede estar oculto si no tiene capa visual
+            container.innerHTML = '';
+
+            if (slide.visualType === 'vector') {
+                container.innerHTML = `
+                    <div class="relative w-20 h-20 flex items-center justify-center overflow-visible">
+                        <div class="absolute inset-0 bg-white/5 blur-xl rounded-full"></div>
+                        <span class="text-5xl relative z-10 filter drop-shadow-md select-none transform hover:scale-110 transition duration-200">${slide.vectorIcon || '✨'}</span>
+                    </div>
+                `;
+            } else if (slide.visualType === 'image' && slide.customImage) {
+                let maskClass = slide.imgMask;
+                container.innerHTML = `
+                    <div class="overflow-visible flex items-center justify-center transition-all duration-200" style="transform: scale(${slide.imgScale / 100}); opacity: ${slide.imgOpacity / 100};">
+                        <img src="${slide.customImage}" class="max-h-24 object-contain shadow-lg ${maskClass}" alt="Subido">
+                    </div>
+                `;
+            } else if (slide.visualType === 'image' && !slide.customImage) {
+                container.innerHTML = `
+                    <div class="flex flex-col items-center justify-center text-slate-500 border border-dashed border-slate-700/60 p-3 rounded-xl bg-slate-900/30">
+                        <i data-lucide="image" class="w-6 h-6 mb-1 text-slate-600"></i>
+                        <span class="text-[9px]">Sube un archivo desde la pestaña Gráfico</span>
+                    </div>
+                `;
+                lucide.createIcons();
+            }
+        }
+
+        // --- MANEJADORES DE SINCRONIZACIÓN Y EDICIÓN ---
+
+        function syncToEditor(field, value) {
+            slidesData[activeSlideIndex][field] = value;
+            
+            if (field === 'tag') {
+                document.getElementById('editor-tag').value = value;
+            } else if (field === 'headline') {
+                document.getElementById('editor-headline').value = value.replace(/<\/?[^>]+(>|$)/g, "");
+            } else if (field === 'subheadline') {
+                document.getElementById('editor-subheadline').value = value.replace(/<br\s*\/?>/gi, "\n").replace(/<\/?[^>]+(>|$)/g, "");
+            } else if (field === 'footer') {
+                document.getElementById('editor-footer').value = value;
+            }
+            updateFlowGridThumbnail(activeSlideIndex);
+        }
+
+        function syncFromEditor(field, value) {
+            let processedValue = value;
+            if (field === 'subheadline') {
+                processedValue = value.replace(/\n/g, "<br>");
+            }
+            
+            slidesData[activeSlideIndex][field] = processedValue;
+
+            if (field === 'tag') {
+                document.getElementById('canvas-tag').innerHTML = processedValue;
+            } else if (field === 'headline') {
+                const canvasHeadline = document.getElementById('canvas-headline');
+                if (canvasHeadline) canvasHeadline.innerHTML = processedValue;
+            } else if (field === 'subheadline') {
+                const canvasSub = document.getElementById('canvas-subheadline');
+                if (canvasSub) canvasSub.innerHTML = processedValue;
+            } else if (field === 'footer') {
+                document.getElementById('canvas-footer').innerText = processedValue;
+            }
+            updateFlowGridThumbnail(activeSlideIndex);
+        }
+
+        function updateAllUserHandles(val) {
+            userHandle = val || "tuusuario";
+            document.getElementById('canvas-user-handle').innerText = userHandle;
+            
+            slidesData.forEach((_, idx) => {
+                updateFlowGridThumbnail(idx);
+            });
+        }
+
+        function updateTitleSize(val) {
+            document.getElementById('title-size-val').innerText = `${val}px`;
+            const headline = document.getElementById('canvas-headline');
+            if (headline) headline.style.fontSize = `${val}px`;
+            slidesData[activeSlideIndex].fontSize = parseInt(val);
+            updateFlowGridThumbnail(activeSlideIndex);
+        }
+
+        function updateSlideFont(field, fontClass) {
+            const headline = document.getElementById('canvas-headline');
+            if (headline) {
+                headline.classList.remove('font-syne', 'font-serif', 'font-sans', 'font-montserrat', 'font-space', 'font-lora', 'font-bebas', 'font-inter', 'font-oswald');
+                headline.classList.add(fontClass);
+            }
+            slidesData[activeSlideIndex][field] = fontClass;
+            updateFlowGridThumbnail(activeSlideIndex);
+        }
+
+        function updateTextAlignment(alignType) {
+            slidesData[activeSlideIndex].align = alignType;
+            
+            const headline = document.getElementById('canvas-headline');
+            const subheadline = document.getElementById('canvas-subheadline');
+
+            if (headline) {
+                headline.classList.remove('text-left', 'text-center', 'text-right');
+                headline.classList.add(`text-${alignType}`);
+            }
+            if (subheadline) {
+                subheadline.classList.remove('text-left', 'text-center', 'text-right');
+                subheadline.classList.add(`text-${alignType}`);
+            }
+
+            updateAlignUIElements(alignType);
+            updateFlowGridThumbnail(activeSlideIndex);
+        }
+
+        function updateAlignUIElements(activeAlign) {
+            const alignments = ['left', 'center', 'right'];
+            alignments.forEach(align => {
+                const btn = document.getElementById(`align-${align}-btn`);
+                if (align === activeAlign) {
+                    btn.classList.add('bg-purple-600');
+                    btn.classList.remove('hover:bg-slate-700');
+                } else {
+                    btn.classList.remove('bg-purple-600');
+                    btn.classList.add('hover:bg-slate-700');
+                }
+            });
+        }
+
+        // --- COLORES Y LIENZO ---
+
+        function changeBackgroundType(type) {
+            const slide = slidesData[activeSlideIndex];
+            slide.bgType = type;
+            loadSlideToCanvas(activeSlideIndex);
+            updateFlowGridThumbnail(activeSlideIndex);
+        }
+
+        function updateBackgroundColors(field, val) {
+            const slide = slidesData[activeSlideIndex];
+            slide[field] = val;
+            
+            if (field === 'bgColor') {
+                document.getElementById('bg-color-text').innerText = val;
+            } else {
+                document.getElementById('bg-color-2-text').innerText = val;
+            }
+
+            applyBackgroundStyles(slide);
+            updateFlowGridThumbnail(activeSlideIndex);
+        }
+
+        function updateGradientAngle(val) {
+            const slide = slidesData[activeSlideIndex];
+            slide.bgAngle = parseInt(val);
+            document.getElementById('gradient-angle-val').innerText = `${val}°`;
+            applyBackgroundStyles(slide);
+            updateFlowGridThumbnail(activeSlideIndex);
+        }
+
+        function updateAccentColor(val) {
+            const slide = slidesData[activeSlideIndex];
+            slide.accentColor = val;
+            document.getElementById('accent-color-text').innerText = val;
+            
+            const separator = document.getElementById('canvas-separator');
+            if (separator) separator.style.backgroundColor = val;
+            
+            document.getElementById('canvas-footer').style.color = val;
+            updateFlowGridThumbnail(activeSlideIndex);
+        }
+
+        function applyPredefinedTheme(themeName) {
+            const slide = slidesData[activeSlideIndex];
+            
+            switch(themeName) {
+                case 'dark':
+                    slide.theme = 'dark';
+                    slide.bgType = 'gradient';
+                    slide.bgColor = '#090d16';
+                    slide.bgColor2 = '#111827';
+                    slide.accentColor = '#A855F7';
+                    slide.bgAngle = 135;
+                    break;
+                case 'light':
+                    slide.theme = 'light';
+                    slide.bgType = 'solid';
+                    slide.bgColor = '#f8fafc';
+                    slide.bgColor2 = '#e2e8f0';
+                    slide.accentColor = '#10B981';
+                    break;
+                case 'neon':
+                    slide.theme = 'dark';
+                    slide.bgType = 'gradient';
+                    slide.bgColor = '#1e1b4b';
+                    slide.bgColor2 = '#020617';
+                    slide.accentColor = '#f43f5e';
+                    slide.bgAngle = 145;
+                    break;
+                case 'gold':
+                    slide.theme = 'dark';
+                    slide.bgType = 'solid';
+                    slide.bgColor = '#141414';
+                    slide.bgColor2 = '#262626';
+                    slide.accentColor = '#fbbf24';
+                    break;
+            }
+
+            loadSlideToCanvas(activeSlideIndex);
+            updateFlowGridThumbnail(activeSlideIndex);
+        }
+
+        // --- SISTEMA DE ELEMENTOS GRÁFICOS E IMÁGENES ---
+
+        function changeVisualType(type) {
+            const slide = slidesData[activeSlideIndex];
+            slide.visualType = type;
+            toggleVisualOptionsUI(type);
+            buildSlideLayout(slide);
+            updateFlowGridThumbnail(activeSlideIndex);
+        }
+
+        function toggleVisualOptionsUI(type) {
+            const vectorUI = document.getElementById('vector-icons-wrapper');
+            const imageUI = document.getElementById('image-upload-wrapper');
+
+            if (type === 'vector') {
+                vectorUI.classList.remove('hidden');
+                imageUI.classList.add('hidden');
+            } else if (type === 'image') {
+                vectorUI.classList.add('hidden');
+                imageUI.classList.remove('hidden');
+            } else {
+                vectorUI.classList.add('hidden');
+                imageUI.classList.add('hidden');
+            }
+        }
+
+        function changeVectorIcon(icon) {
+            const slide = slidesData[activeSlideIndex];
+            slide.vectorIcon = icon;
+            renderVisualSection(slide);
+            updateFlowGridThumbnail(activeSlideIndex);
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const slide = slidesData[activeSlideIndex];
+                slide.customImage = e.target.result;
+                renderVisualSection(slide);
+                updateFlowGridThumbnail(activeSlideIndex);
+                showToast("Imagen subida con éxito");
+            }
+            reader.readAsDataURL(file);
+        }
+
+        function deleteUploadedImage() {
+            const slide = slidesData[activeSlideIndex];
+            slide.customImage = null;
+            renderVisualSection(slide);
+            updateFlowGridThumbnail(activeSlideIndex);
+            showToast("Imagen eliminada");
+        }
+
+        function updateImageStyle(property, value) {
+            const slide = slidesData[activeSlideIndex];
+            
+            if (property === 'scale') {
+                slide.imgScale = parseInt(value);
+                document.getElementById('img-scale-val').innerText = `${value}%`;
+            } else if (property === 'opacity') {
+                slide.imgOpacity = parseInt(value);
+                document.getElementById('img-opacity-val').innerText = `${value}%`;
+            } else if (property === 'mask') {
+                slide.imgMask = value;
+                updateMaskUIElements(value);
+            }
+
+            renderVisualSection(slide);
+            updateFlowGridThumbnail(activeSlideIndex);
+        }
+
+        function updateMaskUIElements(activeMask) {
+            const masks = ['rounded-none', 'rounded-2xl', 'rounded-full'];
+            const ids = ['mask-none', 'mask-rounded', 'mask-circle'];
+
+            masks.forEach((mask, index) => {
+                const btn = document.getElementById(ids[index]);
+                if (btn) {
+                    if (mask === activeMask) {
+                        btn.classList.add('bg-purple-600');
+                        btn.classList.remove('hover:bg-slate-700');
+                    } else {
+                        btn.classList.remove('bg-purple-600');
+                        btn.classList.add('hover:bg-slate-700');
+                    }
+                }
+            });
+        }
+
+        // --- RENDERIZADO DE SECUENCIA DE MINIATURAS ---
+
+        function renderFlowGrid() {
+            const grid = document.getElementById('carousel-flow-grid');
+            grid.innerHTML = '';
+
+            slidesData.forEach((slide, index) => {
+                const card = document.createElement('div');
+                card.id = `flow-thumb-${index}`;
+                card.onclick = () => selectSlide(index);
+                card.className = `cursor-pointer w-32 aspect-[4/5] p-3 rounded-xl flex flex-col justify-between border-2 transition-all shrink-0 overflow-hidden relative ${
+                    index === activeSlideIndex 
+                    ? 'border-purple-500 ring-2 ring-purple-500/20 shadow-lg scale-95' 
+                    : 'border-slate-800 hover:border-slate-700 bg-slate-900'
+                }`;
+                
+                if (slide.bgType === 'gradient') {
+                    card.style.backgroundImage = `linear-gradient(${slide.bgAngle}deg, ${slide.bgColor}, ${slide.bgColor2})`;
+                } else {
+                    card.style.backgroundColor = slide.bgColor;
+                    card.style.backgroundImage = 'none';
+                }
+
+                card.style.color = slide.theme === 'light' ? '#0f172a' : '#f8fafc';
+
+                // Añadir miniatura del patrón de fondo
+                let overlayClass = "";
+                if (slide.bgPattern === 'dots') overlayClass = "pattern-dots opacity-[0.05]";
+                else if (slide.bgPattern === 'grid') overlayClass = "pattern-grid opacity-[0.05]";
+                else if (slide.bgPattern === 'stripes') overlayClass = "pattern-stripes opacity-[0.05]";
+
+                // Crear gráfico
+                let graphicsNode = "";
+                if (slide.visualType === 'vector') {
+                    graphicsNode = `<span class="text-xl mb-1">${slide.vectorIcon || '✨'}</span>`;
+                } else if (slide.visualType === 'image' && slide.customImage) {
+                    graphicsNode = `<img src="${slide.customImage}" class="h-6 w-auto object-contain mb-1 rounded-sm">`;
+                }
+
+                // Generar flujo de maqueta simplificado para el thumbnail
+                let orderedContentHtml = "";
+                slide.layoutOrder.forEach(item => {
+                    if (item === 'visual' && graphicsNode) {
+                        orderedContentHtml += graphicsNode;
+                    } else if (item === 'headline') {
+                        orderedContentHtml += `<h4 class="font-bold text-[8px] line-clamp-3 leading-tight" style="font-family: ${slide.fontFamily === 'font-syne' ? 'Syne' : slide.fontFamily === 'font-serif' ? 'Playfair Display' : 'Plus Jakarta Sans'}">${slide.headline}</h4>`;
+                    }
+                });
+
+                card.innerHTML = `
+                    <div class="${overlayClass} absolute inset-0 pointer-events-none z-0"></div>
+                    <div class="flex justify-between items-center mb-1 relative z-10">
+                        <span class="text-[6px] uppercase font-bold opacity-60 tracking-wider">${slide.tag}</span>
+                        <span class="text-[6px] font-mono opacity-80">${slide.id}/${slidesData.length}</span>
+                    </div>
+                    <div class="flex-1 flex flex-col justify-center items-center text-center py-1 relative z-10">
+                        ${orderedContentHtml}
+                    </div>
+                    <div class="flex justify-between items-center border-t border-slate-700/20 pt-1 mt-1 text-[5px] relative z-10">
+                        <span class="opacity-60">@${userHandle}</span>
+                        <span style="color: ${slide.accentColor}" class="font-bold">Deslizar</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function updateFlowGridThumbnail(index) {
+            const slide = slidesData[index];
+            const card = document.getElementById(`flow-thumb-${index}`);
+            if (!card) return;
+
+            if (slide.bgType === 'gradient') {
+                card.style.backgroundImage = `linear-gradient(${slide.bgAngle}deg, ${slide.bgColor}, ${slide.bgColor2})`;
+            } else {
+                card.style.backgroundColor = slide.bgColor;
+                card.style.backgroundImage = 'none';
+            }
+
+            card.style.color = slide.theme === 'light' ? '#0f172a' : '#f8fafc';
+            
+            // Texturas
+            let overlayClass = "";
+            if (slide.bgPattern === 'dots') overlayClass = "pattern-dots opacity-[0.05]";
+            else if (slide.bgPattern === 'grid') overlayClass = "pattern-grid opacity-[0.05]";
+            else if (slide.bgPattern === 'stripes') overlayClass = "pattern-stripes opacity-[0.05]";
+
+            let graphicsNode = "";
+            if (slide.visualType === 'vector') {
+                graphicsNode = `<span class="text-xl mb-1">${slide.vectorIcon || '✨'}</span>`;
+            } else if (slide.visualType === 'image' && slide.customImage) {
+                graphicsNode = `<img src="${slide.customImage}" class="h-6 w-auto object-contain mb-1 rounded-sm">`;
+            }
+
+            let orderedContentHtml = "";
+            slide.layoutOrder.forEach(item => {
+                if (item === 'visual' && graphicsNode) {
+                    orderedContentHtml += graphicsNode;
+                } else if (item === 'headline') {
+                    orderedContentHtml += `<h4 class="font-bold text-[8px] line-clamp-3 leading-tight">${slide.headline}</h4>`;
+                }
+            });
+
+            card.innerHTML = `
+                <div class="absolute inset-0 ${overlayClass} pointer-events-none z-0"></div>
+                <div class="flex justify-between items-center mb-1 relative z-10">
+                    <span class="text-[6px] uppercase font-bold opacity-60 tracking-wider">${slide.tag}</span>
+                    <span class="text-[6px] font-mono opacity-80">${slide.id}/${slidesData.length}</span>
+                </div>
+                <div class="flex-1 flex flex-col justify-center items-center text-center py-1 relative z-10">
+                    ${orderedContentHtml}
+                </div>
+                <div class="flex justify-between items-center border-t border-slate-700/20 pt-1 mt-1 text-[5px] relative z-10">
+                    <span class="opacity-60">@${userHandle}</span>
+                    <span style="color: ${slide.accentColor}" class="font-bold">Deslizar</span>
+                </div>
+            `;
+        }
+
+        // --- EXPORTACIÓN DE ALTA RESOLUCIÓN RESPETANDO MAQUETACIÓN ---
+
+        function prepareHighResClone(slide) {
+            const target = document.getElementById('export-canvas-target');
+            
+            // Configurar fondo nativo
+            if (slide.bgType === 'gradient') {
+                target.style.backgroundImage = `linear-gradient(${slide.bgAngle}deg, ${slide.bgColor}, ${slide.bgColor2})`;
+                target.style.backgroundColor = 'transparent';
+            } else {
+                target.style.backgroundColor = slide.bgColor;
+                target.style.backgroundImage = 'none';
+            }
+
+            // Texturas nativas
+            let patternClass = "";
+            if (slide.bgPattern === 'dots') patternClass = "pattern-dots";
+            else if (slide.bgPattern === 'grid') patternClass = "pattern-grid";
+            else if (slide.bgPattern === 'stripes') patternClass = "pattern-stripes";
+
+            const isLight = slide.theme === 'light';
+            
+            // Replicar paddings reales en alta definición
+            const exportPadding = slide.paddingSize === "p-8" ? "p-14" : slide.paddingSize === "p-10" ? "p-16" : slide.paddingSize === "p-16" ? "p-24" : "p-20";
+
+            target.className = `flex flex-col justify-between relative overflow-hidden ${exportPadding} ${patternClass} ${
+                isLight ? 'text-slate-900 border-2 border-slate-200' : 'text-slate-100'
+            }`;
+            
+            // Ajuste de color del patrón en export
+            target.style.color = isLight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.06)';
+
+            // Cabecera Superior
+            const brandingColor = isLight ? 'text-slate-500' : 'text-slate-400/80';
+            const badgeBg = isLight ? 'bg-slate-200 text-slate-800 font-bold' : 'bg-slate-800 border border-slate-700/60 text-slate-200 font-semibold';
+            const headerHtml = `
+                <div class="flex justify-between items-center relative z-20">
+                    <div class="flex items-center gap-3 text-2xl uppercase tracking-widest ${brandingColor} font-bold">
+                        <span class="w-4 h-4 rounded-full bg-purple-500 inline-block"></span>
+                        <span>${slide.tag}</span>
+                    </div>
+                    <div class="text-xl ${badgeBg} rounded-full px-5 py-2 font-mono tracking-wider">
+                        SLIDE ${slide.id}/${slidesData.length}
+                    </div>
+                </div>
+            `;
+
+            // Configurar Elemento Gráfico de exportación
+            let visualElement = '';
+            if (slide.visualType === 'vector') {
+                visualElement = `
+                    <div class="relative w-28 h-28 flex items-center justify-center mb-6">
+                        <span class="text-8xl relative z-10">${slide.vectorIcon || '✨'}</span>
+                    </div>
+                `;
+            } else if (slide.visualType === 'image' && slide.customImage) {
+                let maskClass = slide.imgMask;
+                visualElement = `
+                    <div class="mb-6 flex justify-center" style="transform: scale(${slide.imgScale / 100}); opacity: ${slide.imgOpacity / 100};">
+                        <img src="${slide.customImage}" class="max-h-36 object-contain shadow-2xl ${maskClass}" alt="Export">
+                    </div>
+                `;
+            }
+
+            // Reconstruir estructura de exportación dinámicamente según el orden del layout
+            const gapClass = slide.gapSize === "gap-2" ? "gap-4" : slide.gapSize === "gap-6" ? "gap-8" : slide.gapSize === "gap-8" ? "gap-12" : "gap-6";
+            
+            let elementsHtml = "";
+            slide.layoutOrder.forEach(item => {
+                if (item === 'visual' && visualElement) {
+                    elementsHtml += visualElement;
+                } else if (item === 'headline') {
+                    elementsHtml += `
+                        <h3 class="${slide.fontFamily} font-extrabold tracking-tight leading-tight mb-4 text-${slide.align} break-words ${isLight ? 'text-slate-900' : 'text-white'}" style="font-size: ${slide.fontSize * 1.55}px;">
+                            ${slide.headline}
+                        </h3>
+                    `;
+                } else if (item === 'separator') {
+                    elementsHtml += `
+                        <div class="w-32 h-2 mx-auto my-4 rounded-full" style="background-color: ${slide.accentColor}"></div>
+                    `;
+                } else if (item === 'subheadline') {
+                    elementsHtml += `
+                        <p class="text-3xl leading-relaxed text-${slide.align} max-w-3xl mx-auto ${isLight ? 'text-slate-700' : 'text-slate-200'}">
+                            ${slide.subheadline}
+                        </p>
+                    `;
+                }
+            });
+
+            const bodyHtml = `
+                <div class="flex-1 flex flex-col justify-center my-6 relative z-10 items-center ${gapClass}">
+                    ${elementsHtml}
+                </div>
+            `;
+
+            // Footer
+            const footerHtml = `
+                <div class="flex justify-between items-center pt-8 border-t border-slate-800/40 relative z-20">
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-full bg-slate-800/90 border border-slate-700/80 flex items-center justify-center text-lg font-bold text-slate-300 font-mono shadow-md">
+                            @
+                        </div>
+                        <span class="text-2xl text-slate-400 font-bold">@${userHandle}</span>
+                    </div>
+                    <span class="text-2xl font-bold tracking-wide" style="color: ${slide.accentColor}">
+                        ${slide.footer}
+                    </span>
+                </div>
+            `;
+
+            const overlayHtml = `
+                <div class="absolute inset-0 bg-gradient-to-tr from-black/10 via-transparent to-white/5 pointer-events-none z-0"></div>
+            `;
+
+            target.innerHTML = headerHtml + bodyHtml + footerHtml + overlayHtml;
+            
+            // Forzar reseteo de color de texto para patrones y texto principal
+            target.style.color = isLight ? '#0f172a' : '#f8fafc';
+        }
+
+        // Descargas individuales y completas (Alta Fidelidad Supersampleada)
+        function downloadCurrentSlide() {
+            const slide = slidesData[activeSlideIndex];
+            prepareHighResClone(slide);
+
+            const target = document.getElementById('export-canvas-target');
+            showToast("Generando slide modular...");
+
+            html2canvas(target, {
+                scale: 2, // Ultra HD x2 (2160x2700px)
+                useCORS: true,
+                allowTaint: true,
+                backgroundColor: null
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `slide_${slide.id}_modular.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast(`Slide ${slide.id} descargado`);
+            }).catch(err => {
+                console.error(err);
+                showToast("Error de renderizado PNG", true);
+            });
+        }
+
+        function downloadAllSlides() {
+            let delay = 0;
+            showToast("Preparando descarga masiva modular...");
+
+            slidesData.forEach((slide, index) => {
+                setTimeout(() => {
+                    prepareHighResClone(slide);
+                    const target = document.getElementById('export-canvas-target');
+                    
+                    html2canvas(target, {
+                        scale: 2,
+                        useCORS: true,
+                        allowTaint: true,
+                        backgroundColor: null
+                    }).then(canvas => {
+                        const link = document.createElement('a');
+                        link.download = `carrusel_slide_${slide.id}_completo.png`;
+                        link.href = canvas.toDataURL('image/png');
+                        link.click();
+                        
+                        if (index === slidesData.length - 1) {
+                            showToast("¡Carrusel completo descargado!");
+                        }
+                    });
+                }, delay);
+                delay += 1000;
+            });
+        }
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('custom-toast');
+            const msgEl = document.getElementById('toast-message');
+            msgEl.innerText = message;
+
+            const innerDiv = toast.querySelector('div');
+            if (isError) {
+                innerDiv.className = "bg-slate-900 border border-red-500/30 shadow-2xl shadow-black p-4 rounded-xl flex items-center gap-3 max-w-sm";
+                innerDiv.querySelector('div').className = "bg-red-500/10 text-red-400 p-1.5 rounded-lg";
+            } else {
+                innerDiv.className = "bg-slate-900 border border-emerald-500/30 shadow-2xl shadow-black p-4 rounded-xl flex items-center gap-3 max-w-sm";
+                innerDiv.querySelector('div').className = "bg-emerald-500/10 text-emerald-400 p-1.5 rounded-lg";
+            }
+
+            toast.classList.remove('translate-y-10', 'opacity-0', 'pointer-events-none');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-10', 'opacity-0', 'pointer-events-none');
+            }, 3000);
+        }
+
+        window.onload = function() {
+            initApp();
+        }
+    </script>
+</body>
+</html>
